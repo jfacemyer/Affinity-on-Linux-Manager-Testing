@@ -28,6 +28,20 @@ released in its own project and leaves this repo.
   install the row if it says Missing.
 - **Make this new prefix the Default,** a new box under Options in New
   prefix, checked unless you uncheck it.
+- **Install from AppImage downloads the newest AppImage** unless you point it
+  at one you already have.
+- **The OpenCL row says OFF** when Affinity runs without OpenCL.
+- **System libraries are checked before an install,** with one command for
+  your distribution that installs what is missing. Debian 12, Ubuntu 22.04
+  and Mint 21 are too old for our Wine, and the manager says so.
+- **New rows carried from the old installer:** dark colors for Wine's own
+  windows, crypt32, the display driver, Native images (faster first studio
+  switch), and a GPU chosen in the old installer kept.
+- **About a hundred fixes from a close review:** installs that carry on past
+  an optional step, a Desktop icon, Affinity's own icon in the menu, Update
+  from an installer file of your own, a self-update that falls back to the
+  copy you have, Clean limited to Wine's own temporary folders, safer
+  restores, renames and moves, and the same Wine build chosen everywhere.
 
 Start the manager from this repo:
 
