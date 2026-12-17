@@ -9,9 +9,12 @@ released in its own project and leaves this repo.
 
 ## Under test right now
 
-- **Wine 12.0-rc1-r5,** the recommended build in this repo's manager: new
+- **Wine 12.0-rc2-r2,** the recommended build in this repo's manager: new
   prefixes get it, and Change Wine offers it to prefixes on another build.
-  [Its release notes.](https://github.com/jfacemyer/Affinity-on-Linux-Wine-Builder/releases/tag/12.0-rc1-r5)
+  New since 12.0-rc1-r5: Wine 12.0-rc2 underneath, Serif's setup no longer
+  sits on "Preparing...", Alt+Tab back into Affinity no longer opens its
+  menu, and it runs on glibc 2.35 (Ubuntu 22.04, Mint 21, Debian 12).
+  [Its release notes.](https://github.com/jfacemyer/Affinity-on-Linux-Testing/releases/tag/wine-12.0-rc2-r2)
 - **The next version of the
   [manager](https://github.com/jfacemyer/Affinity-on-Linux-Manager),** which
   this repo's manager is built on.
@@ -32,11 +35,23 @@ released in its own project and leaves this repo.
   at one you already have.
 - **The OpenCL row says OFF** when Affinity runs without OpenCL.
 - **System libraries are checked before an install,** with one command for
-  your distribution that installs what is missing. Debian 12, Ubuntu 22.04
-  and Mint 21 are too old for our Wine, and the manager says so.
+  your distribution that installs what is missing, and a warning when the
+  system is too old for the chosen Wine build.
 - **New rows carried from the old installer:** dark colors for Wine's own
   windows, crypt32, the display driver, Native images (faster first studio
   switch), and a GPU chosen in the old installer kept.
+- **Faster, smaller installs:** MSXML is no longer installed, and the
+  Microsoft C++ runtime comes from the copy Serif ships in Affinity's own
+  folder instead of a separate installer.
+- **Interface text:** Tahoma stands in for Segoe UI and Arial for Segoe UI
+  Symbol, so the hyphens in the export presets and the arrows in Settings,
+  Auto-Correct draw instead of boxes. Your documents' fonts are unaffected.
+- **Undo update** puts Windows Installer's record back too, so Serif's setup
+  offers Update again, and deletes the copy it undid.
+- **Installs:** the Core fonts row no longer fails when your own fonts
+  folder holds a core font such as Comic Sans or Georgia; Resume install
+  keeps every choice, including Make this new prefix the Default; the
+  install steps list follows the step at work.
 - **About a hundred fixes from a close review:** installs that carry on past
   an optional step, a Desktop icon, Affinity's own icon in the menu, Update
   from an installer file of your own, a self-update that falls back to the
