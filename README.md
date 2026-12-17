@@ -7,6 +7,8 @@ were asked to try something here.**
 Only what is under test right now is here. Once a build is confirmed, it is
 released in its own project and leaves this repo.
 
+![The manager under test: three prefixes, the Default selected, its state panel all OK](docs/manager-window.png)
+
 ## Under test right now
 
 - **Wine 12.0-rc2-r2,** the recommended build in this repo's manager: new
