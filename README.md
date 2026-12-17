@@ -1,3 +1,5 @@
+<img src="docs/icon.svg" alt="Affinity on Linux Manager icon" width="96">
+
 # Affinity on Linux: testing
 
 Builds of the Affinity on Linux projects while they are being tested, before
