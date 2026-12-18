@@ -18,7 +18,7 @@ released in its own project and leaves this repo.
   New since 12.0-rc1-r5: Wine 12.0-rc2 underneath, Serif's setup no longer
   sits on "Preparing...", Alt+Tab back into Affinity no longer opens its
   menu, and it runs on glibc 2.35 (Ubuntu 22.04, Mint 21, Debian 12).
-  [Its release notes.](https://github.com/jfacemyer/Affinity-on-Linux-Testing/releases/tag/wine-12.0-rc2-r2)
+  [Its release notes.](https://github.com/jfacemyer/Affinity-on-Linux-Manager-Testing/releases/tag/wine-12.0-rc2-r2)
 - **The next version of the
   [manager](https://github.com/jfacemyer/Affinity-on-Linux-Manager),** which
   this repo's manager is built on.
@@ -65,7 +65,7 @@ released in its own project and leaves this repo.
 Start the manager from this repo:
 
 ```
-curl -fsSL https://github.com/jfacemyer/Affinity-on-Linux-Testing/raw/manager/affinity-on-linux-manager.py | AFFINITY_MANAGER_REPO=https://github.com/jfacemyer/Affinity-on-Linux-Testing AFFINITY_MANAGER_BRANCH=manager python3
+curl -fsSL https://github.com/jfacemyer/Affinity-on-Linux-Manager-Testing/raw/manager/affinity-on-linux-manager.py | AFFINITY_MANAGER_REPO=https://github.com/jfacemyer/Affinity-on-Linux-Manager-Testing AFFINITY_MANAGER_BRANCH=manager python3
 ```
 
 Start it with this command each time while you test. It makes no menu entry.
