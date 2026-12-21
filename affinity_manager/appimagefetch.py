@@ -58,6 +58,18 @@ class Release:
 
 
 # ── where it comes from ──────────────────────────────────────────────────────
+def pinned(source: Source, repo: str, tag: str) -> Source:
+    """source sent to the release tag names in repo ("owner/name"), when both
+    are set and source is our own repository's newest release: the testing
+    catalog offers testers an AppImage that is not released yet, from the
+    testing repository's releases."""
+    ours = (source.owner.lower(), source.repo.lower()) == (DEFAULT.owner.lower(), DEFAULT.repo.lower())
+    owner, _, name = repo.partition("/")
+    if tag and owner and name and ours and source.tag == "latest":
+        return Source(owner, name, tag, source.pattern)
+    return source
+
+
 
 def update_info(path: Path) -> str | None:
     """The AppImage's .upd_info section, or None (not a 64-bit ELF, no
@@ -150,7 +162,9 @@ def newest(source: Source, get: Callable[[str], bytes] = _get) -> Release:
     if len(sha) != 64 or any(c not in "0123456789abcdef" for c in sha.lower()):
         raise AppImageError(f"{name} has no published SHA-256, so it cannot be checked "
                             "and is not downloaded.")
-    return Release(str(data.get("tag_name") or name), name, str(image["browser_download_url"]),
+    # The testing repository tags an AppImage "appimage-3.3.4-2".
+    version = str(data.get("tag_name") or name).removeprefix("appimage-")
+    return Release(version, name, str(image["browser_download_url"]),
                    int(image.get("size") or 0), sha.lower())
 
 

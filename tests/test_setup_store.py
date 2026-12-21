@@ -83,6 +83,8 @@ def good_catalog():
     (lambda d: d["wine"][1].update(id="11.22-r3"), "duplicate"),
     (lambda d: d.update(schema=2), "schema"),
     (lambda d: d["wine"][0].update(files={"../evil": "a" * 64}), "relative"),
+    (lambda d: d.update(appimage={"tag": "appimage-3.3.4-2"}), "both a repository"),
+    (lambda d: d.update(appimage="appimage-3.3.4-2"), "both a repository"),
 ])
 def test_a_malformed_catalog_is_refused(breakage, message):
     data = good_catalog()

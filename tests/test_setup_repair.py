@@ -1192,10 +1192,10 @@ def test_the_wine_target_never_downgrades_and_reads_an_rc(wine_env, tmp_path, na
 def test_an_rc_folder_name_is_read_as_its_rc_version():
     # R82: the regex gave "12.0" for "12.0-rc1-r5", so an RC build raised.
     cat = catalog.load()
-    rcs = [w for w in cat.wine if w.version == "12.0-rc2"]
+    rcs = [w for w in cat.wine if w.version == "12.0-rc3"]
     assert rcs
-    got = checks.WineCheck._same_version(cat, "wine-12.0-rc2-r0", cat.recommended_wine())
-    assert got.version == "12.0-rc2" and got.revision == max(w.revision for w in rcs)
+    got = checks.WineCheck._same_version(cat, "wine-12.0-rc3-r0", cat.recommended_wine())
+    assert got.version == "12.0-rc3" and got.revision == max(w.revision for w in rcs)
 
 
 def test_dotnet_that_reports_an_error_but_is_installed_counts_as_done(env):

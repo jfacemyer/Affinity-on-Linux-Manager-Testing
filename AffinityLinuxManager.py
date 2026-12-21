@@ -251,6 +251,15 @@ class CloneThread(QThread):
         self.done.emit(problems, "")
 
 
+def _appimage_pin(source):
+    """source, or the AppImage release the catalog offers testers instead."""
+    try:
+        cat = setup_catalog.load()
+    except (OSError, ValueError):
+        return source
+    return appimagefetch.pinned(source, cat.appimage_repo, cat.appimage_tag)
+
+
 def error_text(exc: BaseException) -> str:
     """An exception as the error a thread reports. Callers treat "" as
     success, so an exception with no message (a bare assert, StopIteration)
@@ -4155,7 +4164,7 @@ class AppImageActions:
         source = appimagefetch.source_of(image if image is not None and image.is_file() else None)
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
-            release = appimagefetch.newest(source)
+            release = appimagefetch.newest(_appimage_pin(source))
         except appimage.AppImageError as exc:
             QApplication.restoreOverrideCursor()
             QMessageBox.warning(self.manager, "Could not check", str(exc))
@@ -6668,7 +6677,7 @@ class ManagerWindow(QMainWindow):
             share = 0
             if image is None:
                 note("Looking for the newest AppImage")
-                release = appimagefetch.newest(appimagefetch.DEFAULT)
+                release = appimagefetch.newest(_appimage_pin(appimagefetch.DEFAULT))
                 folder = appimagefetch.default_folder(None)
                 note(f"Downloading {release.name}")
                 share = 40          # of the bar: the download, then the install

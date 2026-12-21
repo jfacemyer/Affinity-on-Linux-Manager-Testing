@@ -99,3 +99,26 @@ def test_download_is_checked_and_never_replaces_a_file(tmp_path):
     with pytest.raises(AppImageError, match="does not match"):
         af.download(rel, tmp_path / "third", fetch=wrong)
     assert list((tmp_path / "third").iterdir()) == []
+
+
+def test_the_catalog_can_send_testers_to_a_test_release():
+    testing = "jfacemyer/Affinity-on-Linux-Manager-Testing"
+    got = af.pinned(af.DEFAULT, testing, "appimage-3.3.4-2")
+    assert (got.owner, got.repo, got.tag) == ("jfacemyer", "Affinity-on-Linux-Manager-Testing", "appimage-3.3.4-2")
+    assert got.pattern == af.DEFAULT.pattern
+    assert af.pinned(af.DEFAULT, "", "") == af.DEFAULT
+    other = af.Source("someone", "Some-Repo", "latest", "x-*.AppImage")
+    assert af.pinned(other, testing, "appimage-3.3.4-2") == other
+    fixed = af.Source(af.DEFAULT.owner, af.DEFAULT.repo, "3.3.3-4", af.DEFAULT.pattern)
+    assert af.pinned(fixed, testing, "appimage-3.3.4-2") == fixed
+
+
+def test_a_test_release_is_versioned_without_its_prefix():
+    sha = "a" * 64
+    def get(url):
+        assert url.endswith("/repos/jfacemyer/Affinity-on-Linux-Manager-Testing/releases/tags/appimage-3.3.4-2")
+        return json.dumps({"tag_name": "appimage-3.3.4-2", "assets": [
+            {"name": "Affinity-on-Linux-3.3.4-2-x86_64.AppImage", "browser_download_url": "https://x/y",
+             "size": 1, "digest": "sha256:" + sha}]}).encode()
+    got = af.newest(af.pinned(af.DEFAULT, "jfacemyer/Affinity-on-Linux-Manager-Testing", "appimage-3.3.4-2"), get)
+    assert got.version == "3.3.4-2" and af.is_newer(got, "3.3.4-1")

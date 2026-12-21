@@ -1,26 +1,30 @@
 {
   "schema": 1,
   "affinity_tested": "3.3.4.5118",
+  "appimage": {
+    "repo": "jfacemyer/Affinity-on-Linux-Manager-Testing",
+    "tag": "appimage-3.3.4-2"
+  },
   "wine": [
     {
-      "id": "12.0-rc2-r2",
-      "version": "12.0-rc2",
-      "revision": 2,
+      "id": "12.0-rc3-r1",
+      "version": "12.0-rc3",
+      "revision": 1,
       "recommended": true,
       "opencl": "works",
-      "url": "https://github.com/jfacemyer/Affinity-on-Linux-Wine-Builder/releases/download/12.0-rc2-r2/AoL-Manager-Wine-12.0-rc2-r2.tar.xz",
-      "sha256": "ab279257987e41737444a3464a2d50e14b958b981553922c07476867ef21df2b",
-      "size": 112242580,
-      "top": "ElementalWarrior-wine-12.0-rc2",
-      "note": "Wine 12.0 release candidate 2: Serif's setup no longer sits on Preparing..., Alt+Tab back into Affinity no longer opens its menu, runs on glibc 2.35 (Ubuntu 22.04, Mint 21, Debian 12); everything in 12.0-rc1-r5",
+      "url": "https://github.com/jfacemyer/Affinity-on-Linux-Wine-Builder/releases/download/12.0-rc3-r1/AoL-Manager-Wine-12.0-rc3-r1.tar.xz",
+      "sha256": "4e6e6296f0ec8ba218438b124b49b3427bd161a25da2000221a7b9c195a7b1f0",
+      "size": 112237440,
+      "top": "ElementalWarrior-wine-12.0-rc3",
+      "note": "Wine 12.0 release candidate 3, for testing: no more freezes of several minutes on very complex vector content such as distressed fonts; everything in 12.0-rc2-r2",
       "glibc": "2.35",
       "files": {
         "share/wine/winmd/Windows.winmd": "18b4683f02487a4a7575101a4d60043f0ae53f98388973ce4385dcdc38f0f62d"
       },
       "fingerprint": {
-        "lib/wine/x86_64-unix/ntdll.so": "c67225120cc34e87c073a6e4169ede9ca550fcb1ac70d251b3ef2b79ab480dd8",
-        "lib/wine/x86_64-unix/win32u.so": "635d9e190a0dd6bfc5a3f03d4c18a69a6d740afe20434e52867eb3ce727d7872",
-        "lib/wine/x86_64-unix/winex11.so": "2f8e85975acd8a212a96c7fea183efc1f0c9420fdb66de8dea389a589df5f1b9"
+        "lib/wine/x86_64-unix/ntdll.so": "2e74859823f41ac8a01b916cdd44b941e4bc9cb5ad94ef83d19313f6356dd5d6",
+        "lib/wine/x86_64-unix/win32u.so": "1b4ac5158391fdb4268d3de861474557b14a92d8cebf8424c0fc6ef2bbbfb395",
+        "lib/wine/x86_64-unix/winex11.so": "7bd5c04bc415c5610830289499f8c578f0452d82050641d9fead0e365410ec51"
       }
     }
   ],

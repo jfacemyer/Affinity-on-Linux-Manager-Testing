@@ -116,6 +116,10 @@ class Catalog:
     # The newest Affinity release tested with this manager release. A newer
     # one will probably work, but nobody has looked yet: the manager says so.
     affinity_tested: str = ""
+    # The AppImage release testers are offered in place of the newest one:
+    # its repository ("owner/name") and tag. Empty in a released catalog.
+    appimage_repo: str = ""
+    appimage_tag: str = ""
 
     def untested_affinity(self, version: str | None) -> bool:
         """Whether version is newer than any Affinity tested with this
@@ -246,8 +250,13 @@ def parse(data: dict) -> Catalog:
     tested = data.get("affinity_tested", "")
     _require(tested == "" or bool(_affinity_key(tested)),
              f"affinity_tested {tested!r} is not an Affinity version like 3.3.4.5118")
+    image = data.get("appimage", {})
+    _require(isinstance(image, dict) and all(isinstance(image.get(k, ""), str) for k in ("repo", "tag"))
+             and bool(image.get("repo")) == bool(image.get("tag")),
+             "appimage: must name both a repository (owner/name) and a release tag")
     return Catalog(wine=tuple(builds), pieces=pieces, fonts=_fonts(data.get("corefonts", {})),
-                   affinity_tested=tested)
+                   affinity_tested=tested, appimage_repo=image.get("repo", "").strip(),
+                   appimage_tag=image.get("tag", "").strip())
 
 
 def with_test_builds(cat: Catalog, data: dict) -> Catalog:
@@ -271,7 +280,8 @@ def with_test_builds(cat: Catalog, data: dict) -> Catalog:
                  f"test wine {build.id}: that id is twice in the test catalog")
         added.append(build)
     return Catalog(wine=cat.wine + tuple(added), pieces=cat.pieces, fonts=cat.fonts,
-                   affinity_tested=cat.affinity_tested)
+                   affinity_tested=cat.affinity_tested, appimage_repo=cat.appimage_repo,
+                   appimage_tag=cat.appimage_tag)
 
 
 def load(path: Path = CATALOG, environ=None) -> Catalog:
