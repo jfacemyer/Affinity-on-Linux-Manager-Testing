@@ -13,12 +13,18 @@ released in its own project and leaves this repo.
 
 ## Under test right now
 
-- **Wine 12.0-rc2-r2,** the recommended build in this repo's manager: new
+- **Wine 12.0-rc3-r1,** the recommended build in this repo's manager: new
   prefixes get it, and Change Wine offers it to prefixes on another build.
-  New since 12.0-rc1-r5: Wine 12.0-rc2 underneath, Serif's setup no longer
-  sits on "Preparing...", Alt+Tab back into Affinity no longer opens its
-  menu, and it runs on glibc 2.35 (Ubuntu 22.04, Mint 21, Debian 12).
-  [Its release notes.](https://github.com/jfacemyer/Affinity-on-Linux-Manager-Testing/releases/tag/wine-12.0-rc2-r2)
+  New since 12.0-rc2-r2: Wine 12.0-rc3 underneath, and no more freezes of
+  several minutes on very complex vector content, such as a distressed font
+  with thousands of small curves in each letter. Please try whatever froze
+  before, and say whether it is smooth now.
+  [Its release notes.](https://github.com/jfacemyer/Affinity-on-Linux-Wine-Builder/releases/tag/12.0-rc3-r1)
+- **The Affinity on Linux AppImage 3.3.4-2,** with Wine 12.0-rc3-r1 and this
+  repo's manager inside. In this repo's manager, Install from AppImage
+  downloads it, and Check for update offers it to an AppImage install of
+  3.3.4-1 or earlier.
+  [Its release notes and download.](https://github.com/jfacemyer/Affinity-on-Linux-Manager-Testing/releases/tag/appimage-3.3.4-2)
 - **The next version of the
   [manager](https://github.com/jfacemyer/Affinity-on-Linux-Manager),** which
   this repo's manager is built on.
@@ -78,7 +84,8 @@ Start it with this command each time while you test. It makes no menu entry.
   tagged with its project, `wine-…` for the
   [Wine builder](https://github.com/jfacemyer/Affinity-on-Linux-Wine-Builder),
   `loader-…` for the [loader](https://github.com/jfacemyer/AffinityOnLinuxLoader),
-  `doctitle-…` for the [document title plugin](https://github.com/jfacemyer/AffinityDocumentTitle).
+  `doctitle-…` for the [document title plugin](https://github.com/jfacemyer/AffinityDocumentTitle),
+  `appimage-…` for the [AppImage](https://github.com/jfacemyer/Affinity-on-Linux-AppImage).
   Each release says what changed and what to try.
 
 ## Trying a test build
