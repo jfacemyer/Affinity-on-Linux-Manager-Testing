@@ -28,13 +28,17 @@ released in its own project and leaves this repo.
 - **The next version of the
   [manager](https://github.com/jfacemyer/Affinity-on-Linux-Manager),** which
   this repo's manager is built on.
-- **The Canva sign-in,** new in this repo's manager and not yet in the
-  manager itself: the sign-in now comes back to whichever Affinity asked for
-  it, in any prefix the manager lists, even with the manager closed, so a
-  prefix no longer has to be the Default to sign in. Each prefix's state panel
-  has a Canva sign-in row that says Not signed in until it is, with a Sign in
-  button that shows the steps. When the sign-in cannot reach Affinity (it was
-  closed, or the link is from an earlier attempt), a notification says why.
+- **The Canva sign-in, clearer** (manager 1.0-rc2, also released): the
+  sign-in comes back to whichever Affinity asked for it, in any prefix the
+  manager lists, even with the manager closed. New: it also reaches Affinity
+  running in an install the manager does not list, such as an AppImage
+  started on its own, when that Affinity recorded the sign-in it waits for.
+  An AppImage built with this manager lists itself with the sign-in handler
+  while another install is the Default, and its question about becoming the
+  Default says whether signing in from it will work. When a sign-in cannot
+  reach Affinity, the notification says what to do, and before you sign in,
+  the Canva sign-in row says when a sign-in would not come back to that
+  prefix. Please try signing in from an AppImage that is not the Default.
 - **The .NET WinRT facades,** a new state panel row: without them, signing in
   left the main window black and the sign-in window open, and the next start
   asked again. A new prefix gets them; on an existing prefix, check it and
