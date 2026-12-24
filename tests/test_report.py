@@ -83,7 +83,7 @@ def test_the_report_has_every_log_that_helps_and_nothing_that_names_him(prefix, 
                     "== Its last install or update, step by step ==",
                     "== Wine's output (aolm-wine.log) ==", "== Affinity's Log.txt ==",
                     "== The loader's log ==", "== The sign-in handler's log ==",
-                    "== Its last Start and check =="):
+                    "== Its last Start and check ==", "== Checkup =="):
         assert heading in text
     assert "manager @ dac2d6a0fe5c" in text and "What happened: Install stopped" in text
     assert "vcrun2022" in text and "412-character" in text and "loader 1.1.0 ready" in text
