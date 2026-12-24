@@ -7,16 +7,16 @@
   },
   "wine": [
     {
-      "id": "12.0-rc3-r1",
+      "id": "12.0-rc3-r2",
       "version": "12.0-rc3",
-      "revision": 1,
+      "revision": 2,
       "recommended": true,
       "opencl": "works",
-      "url": "https://github.com/jfacemyer/Affinity-on-Linux-Wine-Builder/releases/download/12.0-rc3-r1/AoL-Manager-Wine-12.0-rc3-r1.tar.xz",
-      "sha256": "4e6e6296f0ec8ba218438b124b49b3427bd161a25da2000221a7b9c195a7b1f0",
-      "size": 112237440,
+      "url": "https://github.com/jfacemyer/Affinity-on-Linux-Wine-Builder/releases/download/12.0-rc3-r2/AoL-Manager-Wine-12.0-rc3-r2.tar.xz",
+      "sha256": "418e1b01d92fddd3a6b8f004d4f547a668ad7dc70d95540fa7c0207d2e734b88",
+      "size": 112254160,
       "top": "ElementalWarrior-wine-12.0-rc3",
-      "note": "Wine 12.0 release candidate 3, for testing: no more freezes of several minutes on very complex vector content such as distressed fonts; everything in 12.0-rc2-r2",
+      "note": "Wine 12.0 release candidate 3, for testing: Affinity started maximized fills the screen on Cinnamon; no more freezes of several minutes on very complex vector content such as distressed fonts; everything in 12.0-rc2-r2",
       "glibc": "2.35",
       "files": {
         "share/wine/winmd/Windows.winmd": "18b4683f02487a4a7575101a4d60043f0ae53f98388973ce4385dcdc38f0f62d"
@@ -24,7 +24,7 @@
       "fingerprint": {
         "lib/wine/x86_64-unix/ntdll.so": "2e74859823f41ac8a01b916cdd44b941e4bc9cb5ad94ef83d19313f6356dd5d6",
         "lib/wine/x86_64-unix/win32u.so": "1b4ac5158391fdb4268d3de861474557b14a92d8cebf8424c0fc6ef2bbbfb395",
-        "lib/wine/x86_64-unix/winex11.so": "7bd5c04bc415c5610830289499f8c578f0452d82050641d9fead0e365410ec51"
+        "lib/wine/x86_64-unix/winex11.so": "47e9ced0ebea85ff96416efeb0f00616431758a32c74cb4281575cef544ddea3"
       }
     }
   ],

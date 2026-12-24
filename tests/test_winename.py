@@ -20,9 +20,9 @@ def test_other_builds_keep_their_own_names():
 
 def test_the_list_offers_only_the_latest_release_candidate():
     cat = catalog.load()
-    assert [w.id for w in cat.wine] == ["12.0-rc3-r1"]
-    assert cat.recommended_wine().id == "12.0-rc3-r1"
-    assert cat.wine[0].file_name == "AoL-Manager-Wine-12.0-rc3-r1.tar.xz"
+    assert [w.id for w in cat.wine] == ["12.0-rc3-r2"]
+    assert cat.recommended_wine().id == "12.0-rc3-r2"
+    assert cat.wine[0].file_name == "AoL-Manager-Wine-12.0-rc3-r2.tar.xz"
 
 
 def test_the_testing_catalog_offers_the_test_appimage():
