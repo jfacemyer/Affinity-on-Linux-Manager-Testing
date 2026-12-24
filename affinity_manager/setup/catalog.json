@@ -3,7 +3,7 @@
   "affinity_tested": "3.3.4.5118",
   "appimage": {
     "repo": "jfacemyer/Affinity-on-Linux-Manager-Testing",
-    "tag": "appimage-3.3.4-2"
+    "tag": "appimage-3.3.4-3"
   },
   "wine": [
     {

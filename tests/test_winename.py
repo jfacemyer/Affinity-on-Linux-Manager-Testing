@@ -27,4 +27,4 @@ def test_the_list_offers_only_the_latest_release_candidate():
 
 def test_the_testing_catalog_offers_the_test_appimage():
     cat = catalog.load()
-    assert (cat.appimage_repo, cat.appimage_tag) == ("jfacemyer/Affinity-on-Linux-Manager-Testing", "appimage-3.3.4-2")
+    assert (cat.appimage_repo, cat.appimage_tag) == ("jfacemyer/Affinity-on-Linux-Manager-Testing", "appimage-3.3.4-3")
