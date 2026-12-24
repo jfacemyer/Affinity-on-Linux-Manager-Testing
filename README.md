@@ -13,17 +13,21 @@ released in its own project and leaves this repo.
 
 ## Under test right now
 
-- **Wine 12.0-rc3-r1,** the recommended build in this repo's manager: new
+- **Wine 12.0-rc3-r2,** the recommended build in this repo's manager: new
   prefixes get it, and Change Wine offers it to prefixes on another build.
+  New in rc3-r2: on Cinnamon, Affinity started maximized fills the screen
+  instead of showing only part of its window or a strip at the edges. Please
+  close Affinity maximized and start it again a few times, and say whether it
+  fills the screen every time.
   New since 12.0-rc2-r2: Wine 12.0-rc3 underneath, and no more freezes of
   several minutes on very complex vector content, such as a distressed font
   with thousands of small curves in each letter. Please try whatever froze
   before, and say whether it is smooth now.
-  [Its release notes.](https://github.com/jfacemyer/Affinity-on-Linux-Wine-Builder/releases/tag/12.0-rc3-r1)
-- **The Affinity on Linux AppImage 3.3.4-2,** with Wine 12.0-rc3-r1 and this
-  repo's manager inside. In this repo's manager, Install from AppImage
-  downloads it, and Check for update offers it to an AppImage install of
-  3.3.4-1 or earlier.
+  [Its release notes.](https://github.com/jfacemyer/Affinity-on-Linux-Wine-Builder/releases/tag/12.0-rc3-r2)
+- **The Affinity on Linux AppImage 3.3.4-2,** with Wine 12.0-rc3-r1 and an
+  earlier manager from this repo inside, so without the Cinnamon fix. In this
+  repo's manager, Install from AppImage downloads it, and Check for update
+  offers it to an AppImage install of 3.3.4-1 or earlier.
   [Its release notes and download.](https://github.com/jfacemyer/Affinity-on-Linux-Manager-Testing/releases/tag/appimage-3.3.4-2)
 - **The next version of the
   [manager](https://github.com/jfacemyer/Affinity-on-Linux-Manager),** which
