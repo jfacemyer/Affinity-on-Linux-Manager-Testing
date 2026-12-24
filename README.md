@@ -24,11 +24,11 @@ released in its own project and leaves this repo.
   with thousands of small curves in each letter. Please try whatever froze
   before, and say whether it is smooth now.
   [Its release notes.](https://github.com/jfacemyer/Affinity-on-Linux-Wine-Builder/releases/tag/12.0-rc3-r2)
-- **The Affinity on Linux AppImage 3.3.4-2,** with Wine 12.0-rc3-r1 and an
-  earlier manager from this repo inside, so without the Cinnamon fix. In this
-  repo's manager, Install from AppImage downloads it, and Check for update
-  offers it to an AppImage install of 3.3.4-1 or earlier.
-  [Its release notes and download.](https://github.com/jfacemyer/Affinity-on-Linux-Manager-Testing/releases/tag/appimage-3.3.4-2)
+- **The Affinity on Linux AppImage 3.3.4-3,** with Wine 12.0-rc3-r2 and this
+  repo's manager inside, so it has the Cinnamon fix too. In this repo's
+  manager, Install from AppImage downloads it, and Check for update offers it
+  to an AppImage install of 3.3.4-2 or earlier.
+  [Its release notes and download.](https://github.com/jfacemyer/Affinity-on-Linux-Manager-Testing/releases/tag/appimage-3.3.4-3)
 - **The next version of the
   [manager](https://github.com/jfacemyer/Affinity-on-Linux-Manager),** which
   this repo's manager is built on.
