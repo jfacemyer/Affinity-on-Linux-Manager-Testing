@@ -360,7 +360,8 @@ def test_every_catalog_url_names_a_fixed_file():
     import json
     import re
     data = json.loads(catalog.CATALOG.read_text(encoding="utf-8"))
-    urls = [w["url"] for w in data["wine"]] + [p["url"] for p in data["pieces"].values() if "url" in p]
+    urls = [w["url"] for w in data["wine"]] + [p["url"] for piece in data["pieces"].values()
+            for p in (piece, *piece.get("testing", ())) if "url" in p]
     for url in urls:
         m = re.search(r"/raw/([^/]+)/|raw\.githubusercontent\.com/[^/]+/[^/]+/([^/]+)/", url)
         if m:

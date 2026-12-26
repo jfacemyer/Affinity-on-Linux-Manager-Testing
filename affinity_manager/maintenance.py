@@ -1087,7 +1087,7 @@ def shared_cleanable(prefixes, catalog, base: Path | None = None) -> list[Item]:
         if not _running_from(d):
             items.append(Item(d, "store-wine", _du(d),
                               "Shared: a Wine build no prefix links to"))
-    pins = {(art.within or kind): art.id for kind, art in catalog.pieces.items()}   # by store folder
+    pins = catalog.store_pins()
     if root.is_dir():
         for kind_dir in sorted(root.iterdir()):
             if not kind_dir.is_dir():
@@ -1096,7 +1096,7 @@ def shared_cleanable(prefixes, catalog, base: Path | None = None) -> list[Item]:
                 if ".partial-" in d.name:
                     if not managerfiles._partial_alive(d):      # else still being unpacked
                         items.append(Item(d, "store-temp", _du(d), "Shared: an unpack that never finished"))
-                elif kind_dir.name != "wine" and d.is_dir() and pins.get(kind_dir.name) != d.name:
+                elif kind_dir.name != "wine" and d.is_dir() and (kind_dir.name, d.name) not in pins:
                     if kind_dir.name == webview2.STORE_KIND and webview2.users(d, prefixes):
                         continue                # a prefix's Help runs from it
                     items.append(Item(d, "store-piece", _du(d),
@@ -1138,7 +1138,7 @@ def clean_shared(items, prefixes, catalog, base: Path | None = None) -> tuple[in
     tricks = managerfiles.winetricks_cache().resolve()
     old = {(managerfiles.cache_root() / n).resolve() for n in managerfiles.OLD_CACHES}
     kept = affinity_setup.kept_dir().resolve()
-    pins = {(art.within or kind): art.id for kind, art in catalog.pieces.items()}   # by store folder
+    pins = catalog.store_pins()
     prefixes = list(prefixes)
     freed, problems = 0, []
     for item in items:
@@ -1156,7 +1156,7 @@ def clean_shared(items, prefixes, catalog, base: Path | None = None) -> tuple[in
             elif item.kind in ("store-piece", "store-temp"):
                 if parent.parent != root:
                     raise store.StoreError(f"{target} is not in the store")
-                if item.kind == "store-piece" and (parent.name == "wine" or pins.get(parent.name) == target.name):
+                if item.kind == "store-piece" and (parent.name == "wine" or (parent.name, target.name) in pins):
                     raise store.StoreError(f"{target.name} is still in use")
                 if (item.kind == "store-piece" and parent.name == webview2.STORE_KIND
                         and webview2.users(target, prefixes)):

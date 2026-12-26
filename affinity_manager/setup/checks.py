@@ -1493,38 +1493,81 @@ def _overrides(prefix: Path) -> dict[str, str]:
 
 
 class Vkd3dCheck(Check):
-    def status(self, ctx: Context) -> Status:
-        art = _cat(ctx)["vkd3d-proton"]
+    """vkd3d-proton beside Affinity.exe: the pinned version, or one offered
+    for testing, chosen on the row. Which one a prefix has is read from its
+    files, so there is no setting to go stale, and a manager that no longer
+    offers the version under test sees a file to repair, back to the pinned."""
+
+    def _now(self, ctx: Context) -> tuple[catalog_mod.Artifact, dict[str, str | None]]:
+        """The offered version this prefix has, by any of its files (the
+        pinned one when none matches), and the files' hashes."""
+        offered = _cat(ctx).offered("vkd3d-proton")
         app = probe.affinity_dir(ctx.prefix)
-        names = {rel.rsplit("/", 1)[-1]: sha for rel, sha in art.files.items()}
-        present = {n: _sha(app / n) for n in names}
+        present = {rel: _sha(app / rel.rsplit("/", 1)[-1]) for rel in offered[0].files}
+        # Most files first; the pinned one wins a tie, being first.
+        art = max(offered, key=lambda a: sum(present[rel] == sha for rel, sha in a.files.items()))
+        return art, present
+
+    def status(self, ctx: Context) -> Status:
+        art, present = self._now(ctx)
+        pinned, *trials = _cat(ctx).offered("vkd3d-proton")
         if not any(present.values()):
             return Status(State.MISSING, "vkd3d-proton is not beside Affinity.exe")
-        wrong = [n for n, sha in names.items() if present[n] != sha]
+        values: dict = {"current": None, "offered": [(a.id, a.version, a is not pinned)
+                                                     for a in (pinned, *trials)]} if trials else {}
+        wrong = [rel.rsplit("/", 1)[-1] for rel, sha in art.files.items() if present[rel] != sha]
         if wrong:
             return Status(State.BROKEN, f"{', '.join(wrong)} beside Affinity.exe "
-                          f"{'is' if len(wrong) == 1 else 'are'} not vkd3d-proton {art.version}")
+                          f"{'is' if len(wrong) == 1 else 'are'} not vkd3d-proton {art.version}",
+                          values=values)
+        if values:
+            values["current"] = art.id
         ov = _overrides(ctx.prefix)
         if not all(ov.get(d, "").startswith("native") for d in ("d3d12", "d3d12core")):
-            return Status(State.BROKEN, "the d3d12 overrides are missing, so Wine's own D3D12 is used")
-        return Status(State.OK, f"vkd3d-proton {art.version}")
+            return Status(State.BROKEN, "the d3d12 overrides are missing, so Wine's own D3D12 is used",
+                          values=values)
+        return Status(State.OK, f"vkd3d-proton {art.version}"
+                      + ("" if art is pinned else f", for testing; {pinned.version} is the standard one"),
+                      values=values)
+
+    def choices(self, status: Status) -> list[Choice]:
+        now = status.values.get("current")
+        return [Choice(f"vkd3d-proton {version}, {'for testing' if testing else 'the standard one'}",
+                       "version", ident, checked=ident == now, enabled=ident != now,
+                       tooltip="Put this version's files beside Affinity.exe, in this prefix only")
+                for ident, version, testing in status.values.get("offered", ())]
+
+    def choices_label(self, status: Status) -> str:
+        return "Change version"
+
+    def choose(self, ctx: Context, key: str, payload: object) -> list[str]:
+        art = next((a for a in _cat(ctx).offered("vkd3d-proton") if a.id == payload), None)
+        if key != "version" or art is None:
+            return super().choose(ctx, key, payload)
+        self._put(ctx, art)
+        return [f"vkd3d-proton {art.version} is in place, from Affinity's next start."]
 
     def install(self, ctx: Context) -> None:
+        """The version the prefix has, put right; the pinned one in a new prefix."""
+        self._put(ctx, self._now(ctx)[0])
+
+    def _put(self, ctx: Context, art: catalog_mod.Artifact) -> None:
         """The two DLLs beside Affinity.exe -- where Affinity's own load
         finds them first -- and native-first overrides so Wine uses them."""
         require_quiet(ctx.prefix)
         if not probe.has_affinity(ctx.prefix):
             raise InstallError("Affinity is not installed, and vkd3d-proton goes beside it.")
-        unpacked = _piece(ctx, "vkd3d-proton")
+        ctx.log(f"Getting {art.file_name} ({art.version})")
+        unpacked = _piece_artifact(ctx, art)
         app = probe.affinity_dir(ctx.prefix)
-        for rel in _cat(ctx)["vkd3d-proton"].files:
+        for rel in art.files:
             _place(unpacked / rel, app / rel.rsplit("/", 1)[-1])
         changed = regfile.set_values(ctx.prefix / "user.reg", r"Software\\Wine\\DllOverrides",
                                      {'"d3d12"': '"d3d12"="native,builtin"',
                                       '"d3d12core"': '"d3d12core"="native,builtin"'})
         if changed:
             ctx.log("Set the d3d12 overrides to native first")
-        ctx.log(f"Installed vkd3d-proton {_cat(ctx)['vkd3d-proton'].version}")
+        ctx.log(f"Installed vkd3d-proton {art.version}")
 
 
 # AffinityPluginLoader's files, which the loader replaces; any left behind
@@ -2126,7 +2169,7 @@ def components() -> list[Check]:
         SignInCheck("signin", "Canva sign-in",
                     "Affinity asks for a free Canva account; each prefix is signed in once.",
                     requires=("affinity", "winrt-facades"), group=A),
-        Vkd3dCheck("vkd3d-proton", "vkd3d-proton", "Affinity's Direct3D 12 drawing, on Vulkan.",
+        Vkd3dCheck("vkd3d-proton", "vkd3d-proton", "Direct3D 12 on Vulkan, for Affinity's machine-learning tools.",
                    requires=("affinity",), group=X),
         LoaderCheck("loader", "Affinity on Linux loader", "Fixes to Affinity's own code, applied as it starts.",
                     requires=("affinity",), group=X),
