@@ -168,11 +168,13 @@ Says whether this prefix is the Default, the one the menu's **Affinity** entry a
 
 ### vkd3d-proton
 
-vkd3d-proton translates Direct3D 12, the Windows graphics interface Affinity draws its canvas with, into Vulkan, so the canvas is drawn on your GPU. It is the translation Valve's Proton uses for Windows games.
+vkd3d-proton translates Direct3D 12, a Windows graphics interface, into Vulkan. Affinity uses it for its machine-learning tools, such as Select Subject, so they run on your GPU; the canvas is drawn another way. It is the translation Valve's Proton uses for Windows games.
 
 Project: [vkd3d-proton](https://github.com/HansKristian-Work/vkd3d-proton)
 
 Its files sit next to Affinity.exe; Repair puts them back, for example after an Affinity update.
+
+When a newer version is being tested, the row also has **Change version**. It changes this prefix only, and the same menu goes back to the standard version. Affinity must be closed.
 
 ### Affinity on Linux loader
 

@@ -21,6 +21,12 @@ A build out for outside testing is marked "testing": true. It is offered like
 any other, and the manager says it is for testing wherever it names it (Change
 Wine, an update offer, Manager Files). A build under test is never the
 recommended one, and every build from a test catalog counts as under test.
+
+Another piece has one pinned version, which every install gets. A newer one
+can be offered beside it for testing: the piece's "testing" list holds whole
+entries like its own. Nothing installs one by itself; it is chosen on the
+piece's row in the state panel, for one prefix, and the same menu goes back.
+Only a piece whose check offers the choice may have one (TRIALS).
 """
 
 from __future__ import annotations
@@ -29,7 +35,7 @@ import json
 import logging
 import os
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from .. import hostlibs
@@ -37,6 +43,9 @@ from .. import hostlibs
 CATALOG = Path(__file__).with_name("catalog.json")
 SCHEMA = 1
 TEST_CATALOG = "AFFINITY_MANAGER_TEST_CATALOG"
+
+# The pieces whose row offers a version under test (Check.choices).
+TRIALS = ("vkd3d-proton",)
 
 _SHA = re.compile(r"[0-9a-f]{64}")
 
@@ -120,6 +129,18 @@ class Catalog:
     # its repository ("owner/name") and tag. Empty in a released catalog.
     appimage_repo: str = ""
     appimage_tag: str = ""
+    # Versions of a piece offered for testing beside the pinned one.
+    trials: dict[str, tuple[Artifact, ...]] = field(default_factory=dict)
+
+    def offered(self, kind: str) -> tuple[Artifact, ...]:
+        """Every version of a piece a prefix may have: the pinned one first,
+        then those out for testing."""
+        return (self.pieces[kind], *self.trials.get(kind, ()))
+
+    def store_pins(self) -> set[tuple[str, str]]:
+        """The (folder, version) pairs the store keeps, versions for testing
+        included."""
+        return {(art.within or kind, art.id) for kind in self.pieces for art in self.offered(kind)}
 
     def untested_affinity(self, version: str | None) -> bool:
         """Whether version is newer than any Affinity tested with this
@@ -227,6 +248,20 @@ def _affinity_key(text: str | None) -> tuple[int, ...]:
     return tuple(int(n) for n in text.split("."))
 
 
+def _trials(kind: str, pinned: Artifact, raws: list[dict]) -> tuple[Artifact, ...]:
+    _require(kind in TRIALS, f"{kind}: its row cannot offer a version for testing")
+    out = tuple(Artifact(**_fields(kind, raw)) for raw in raws)
+    ids = [pinned.id, *(a.id for a in out)]
+    _require(len(ids) == len(set(ids)), f"{kind}: the same id twice")
+    for art in out:
+        # What tells the versions apart in a prefix, and what going back replaces.
+        _require(set(art.files) == set(pinned.files),
+                 f"{kind} {art.id}: must name the same files as {pinned.id}")
+        _require(all(art.files[p] != sha for p, sha in pinned.files.items()),
+                 f"{kind} {art.id}: a file is the same as in {pinned.id}")
+    return out
+
+
 def parse(data: dict) -> Catalog:
     _require(data.get("schema") == SCHEMA, f"catalog schema {data.get('schema')!r}, expected {SCHEMA}")
     builds = [_wine(raw) for raw in data.get("wine", [])]
@@ -243,10 +278,13 @@ def parse(data: dict) -> Catalog:
         host = raw_pieces.get(raw["in"])
         _require(isinstance(host, dict) and "in" not in host,
                  f"{kind}: 'in' must name another piece of the catalog")
+        _require("testing" not in raw, f"{kind}: a piece inside {raw['in']} is tested with it")
         _require(bool(raw.get("files")), f"{kind}: a piece inside {raw['in']} must name its files")
         merged = {k: host[k] for k in ("id", "version", "url", "sha256", "size", "top") if k in host}
         merged.update(files=raw["files"], note=raw.get("note", ""))
         pieces[kind] = Artifact(**_fields(kind, merged), within=raw["in"])
+    trials = {kind: _trials(kind, pieces[kind], raw["testing"])
+              for kind, raw in raw_pieces.items() if raw.get("testing")}
     tested = data.get("affinity_tested", "")
     _require(tested == "" or bool(_affinity_key(tested)),
              f"affinity_tested {tested!r} is not an Affinity version like 3.3.4.5118")
@@ -256,7 +294,7 @@ def parse(data: dict) -> Catalog:
              "appimage: must name both a repository (owner/name) and a release tag")
     return Catalog(wine=tuple(builds), pieces=pieces, fonts=_fonts(data.get("corefonts", {})),
                    affinity_tested=tested, appimage_repo=image.get("repo", "").strip(),
-                   appimage_tag=image.get("tag", "").strip())
+                   appimage_tag=image.get("tag", "").strip(), trials=trials)
 
 
 def with_test_builds(cat: Catalog, data: dict) -> Catalog:
@@ -279,9 +317,7 @@ def with_test_builds(cat: Catalog, data: dict) -> Catalog:
         _require(all(build.id != w.id for w in added),
                  f"test wine {build.id}: that id is twice in the test catalog")
         added.append(build)
-    return Catalog(wine=cat.wine + tuple(added), pieces=cat.pieces, fonts=cat.fonts,
-                   affinity_tested=cat.affinity_tested, appimage_repo=cat.appimage_repo,
-                   appimage_tag=cat.appimage_tag)
+    return replace(cat, wine=cat.wine + tuple(added))
 
 
 def load(path: Path = CATALOG, environ=None) -> Catalog:

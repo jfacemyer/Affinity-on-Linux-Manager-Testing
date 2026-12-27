@@ -184,7 +184,8 @@ def inventory(prefixes: Iterable[Path], catalog: Catalog | None, base: Path | No
                                  "if it is wanted", "store-wine", when=unpacked))
 
     # ── pieces ──
-    pins = {(a.within or k): a.id for k, a in (catalog.pieces.items() if catalog else ())}
+    pins = catalog.store_pins() if catalog else set()
+    trials = [a for arts in catalog.trials.values() for a in arts] if catalog else []
     if root.is_dir():
         for kind_dir in sorted(root.iterdir()):
             if not kind_dir.is_dir() or kind_dir.name == "wine":
@@ -200,9 +201,12 @@ def inventory(prefixes: Iterable[Path], catalog: Catalog | None, base: Path | No
                                      "" if alive else _when("Stopped", d)))
                 elif not d.is_dir():
                     continue
-                elif catalog is not None and pins.get(kind_dir.name) == d.name:
+                elif (kind_dir.name, d.name) in pins:
                     out.append(Entry(PIECES, title, d, maintenance._du(d),
-                                     "Current: installs and updates copy it from here", None,
+                                     "For testing: a prefix changed to it on its state panel "
+                                     "row copies it from here"
+                                     if any((a.kind, a.id) == (kind_dir.name, d.name) for a in trials)
+                                     else "Current: installs and updates copy it from here", None,
                                      "the manager installs this version", _when("Unpacked", d)))
                 elif kind_dir.name == webview2.STORE_KIND and webview2.users(d, prefixes):
                     # Used in place, like Wine: the prefixes' WebView2 policy names it.
@@ -224,7 +228,7 @@ def inventory(prefixes: Iterable[Path], catalog: Catalog | None, base: Path | No
     # ── downloads ──
     by_prefix = {}
     if catalog is not None:
-        for art in (*catalog.wine, *catalog.pieces.values()):
+        for art in (*catalog.wine, *catalog.pieces.values(), *trials):
             if not art.within:              # the launcher comes in the loader's download
                 by_prefix.setdefault(art.sha256[:16], art)
     unpacked = maintenance._store_marker_shas(root)

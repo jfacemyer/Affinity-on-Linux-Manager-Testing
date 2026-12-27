@@ -90,7 +90,16 @@ def env(tmp_path, monkeypatch):
                   options={"catalog": cat, "base": tmp_path / "base", "fetch": fetch,
                            "opencl_vendors": tmp_path / "none"})
     return type("Env", (), {"prefix": prefix, "ctx": ctx, "log": log,
-                            "app": prefix / "drive_c/Program Files/Affinity/Affinity"})
+                            "app": prefix / "drive_c/Program Files/Affinity/Affinity",
+                            "served": served})
+
+
+def piece_files(env, kind, top, files):
+    """The fields of one more downloadable version of a piece, id "2"."""
+    data, url = tar_of(top, files), f"https://e.org/{kind}.tar.xz"
+    env.served[url] = data
+    return {"id": "2", "version": "newer", "url": url, "sha256": sha(data), "size": len(data),
+            "top": top, "files": {k: sha(v) for k, v in files.items()}}
 
 
 def state(env, key):
