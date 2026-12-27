@@ -13,68 +13,30 @@ released in its own project and leaves this repo.
 
 ## Under test right now
 
-- **Wine 12.0-rc3-r2,** the recommended build in this repo's manager: new
-  prefixes get it, and Change Wine offers it to prefixes on another build.
-  New in rc3-r2: on Cinnamon, Affinity started maximized fills the screen
-  instead of showing only part of its window or a strip at the edges. Please
-  close Affinity maximized and start it again a few times, and say whether it
-  fills the screen every time.
-  New since 12.0-rc2-r2: Wine 12.0-rc3 underneath, and no more freezes of
-  several minutes on very complex vector content, such as a distressed font
-  with thousands of small curves in each letter. Please try whatever froze
-  before, and say whether it is smooth now.
-  [Its release notes.](https://github.com/jfacemyer/Affinity-on-Linux-Wine-Builder/releases/tag/12.0-rc3-r2)
-- **The Affinity on Linux AppImage 3.3.4-3,** with Wine 12.0-rc3-r2 and this
-  repo's manager inside, so it has the Cinnamon fix too. In this repo's
-  manager, Install from AppImage downloads it, and Check for update offers it
-  to an AppImage install of 3.3.4-2 or earlier.
-  [Its release notes and download.](https://github.com/jfacemyer/Affinity-on-Linux-Manager-Testing/releases/tag/appimage-3.3.4-3)
-- **The next version of the
-  [manager](https://github.com/jfacemyer/Affinity-on-Linux-Manager),** which
-  this repo's manager is built on.
-- **The Canva sign-in, clearer** (manager 1.0-rc2, also released): the
-  sign-in comes back to whichever Affinity asked for it, in any prefix the
-  manager lists, even with the manager closed. New: it also reaches Affinity
-  running in an install the manager does not list, such as an AppImage
-  started on its own, when that Affinity recorded the sign-in it waits for.
-  An AppImage built with this manager lists itself with the sign-in handler
-  while another install is the Default, and its question about becoming the
-  Default says whether signing in from it will work. When a sign-in cannot
-  reach Affinity, the notification says what to do, and before you sign in,
-  the Canva sign-in row says when a sign-in would not come back to that
-  prefix. Please try signing in from an AppImage that is not the Default.
-- **The .NET WinRT facades,** a new state panel row: without them, signing in
-  left the main window black and the sign-in window open, and the next start
-  asked again. A new prefix gets them; on an existing prefix, check it and
-  install the row if it says Missing.
-- **Make this new prefix the Default,** a new box under Options in New
-  prefix, checked unless you uncheck it.
-- **Install from AppImage downloads the newest AppImage** unless you point it
-  at one you already have.
-- **The OpenCL row says OFF** when Affinity runs without OpenCL.
-- **System libraries are checked before an install,** with one command for
-  your distribution that installs what is missing, and a warning when the
-  system is too old for the chosen Wine build.
-- **New rows carried from the old installer:** dark colors for Wine's own
-  windows, crypt32, the display driver, Native images (faster first studio
-  switch), and a GPU chosen in the old installer kept.
-- **Faster, smaller installs:** MSXML is no longer installed, and the
-  Microsoft C++ runtime comes from the copy Serif ships in Affinity's own
-  folder instead of a separate installer.
-- **Interface text:** Tahoma stands in for Segoe UI and Arial for Segoe UI
-  Symbol, so the hyphens in the export presets and the arrows in Settings,
-  Auto-Correct draw instead of boxes. Your documents' fonts are unaffected.
-- **Undo update** puts Windows Installer's record back too, so Serif's setup
-  offers Update again, and deletes the copy it undid.
-- **Installs:** the Core fonts row no longer fails when your own fonts
-  folder holds a core font such as Comic Sans or Georgia; Resume install
-  keeps every choice, including Make this new prefix the Default; the
-  install steps list follows the step at work.
-- **About a hundred fixes from a close review:** installs that carry on past
-  an optional step, a Desktop icon, Affinity's own icon in the menu, Update
-  from an installer file of your own, a self-update that falls back to the
-  copy you have, Clean limited to Wine's own temporary folders, safer
-  restores, renames and moves, and the same Wine build chosen everywhere.
+All of it is in this repo's manager, which is otherwise the released
+[manager](https://github.com/jfacemyer/Affinity-on-Linux-Manager) 1.0-rc3.
+
+- **vkd3d-proton 3.2,** offered on the vkd3d-proton row under Change version.
+  It changes one prefix at a time, every install still gets 3.1, and the same
+  menu goes back. It is not for AppImage installs, which bring their own.
+  Affinity uses vkd3d-proton for its machine-learning tools, so please try
+  Select Subject and the others, above all on AMD and NVIDIA cards, and say
+  whether they work and how fast. They need a signed-in Affinity.
+- **Checkup,** a new window at the left under View: is anything wrong, on this
+  computer and in the selected prefix? It shows only what needs attention,
+  what that does to Affinity, and a button or command that puts it right. It
+  changes nothing by itself. Please say whether it finds what is wrong on your
+  system, and whether it reports anything that is not.
+- **Installing from an AppImage you downloaded yourself** no longer ends in
+  "Permission denied": the manager marks the file as a program first. Upgrade
+  and Locate do the same. Please download the
+  [AppImage](https://github.com/jfacemyer/Affinity-on-Linux-AppImage/releases/latest)
+  in a browser and pick it in Install from AppImage, without changing the file
+  first.
+
+Released since the last round, thanks to the testers here: Wine 12.0-rc3-r2,
+the AppImage 3.3.4-3, and manager 1.0-rc3 with everything else that was
+listed.
 
 Start the manager from this repo:
 
