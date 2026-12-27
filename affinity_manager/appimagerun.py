@@ -58,6 +58,41 @@ def image_for(inst: appimage.Install) -> Path | None:
     return p if p and p.is_file() else None
 
 
+def _is_appimage(path: Path) -> bool:
+    """Does the file say it is an AppImage: an ELF program with "AI" in it?"""
+    with path.open("rb") as f:
+        head = f.read(10)
+    return head[:4] == b"\x7fELF" and head[8:10] == b"AI"
+
+
+def make_runnable(image) -> bool:
+    """Mark an AppImage as a program where it is not yet; True if it was changed.
+
+    A browser saves a download without that mark, and starting it then ended
+    in "Permission denied" (testing issue #1). Only a file that says it is an
+    AppImage is marked, and only for those who can already read it."""
+    image = Path(image)
+    if not image.is_file():
+        raise ImageFailed(f"{image} is not there.")
+    if os.access(image, os.X_OK):
+        return False
+    try:
+        if not _is_appimage(image):
+            raise ImageFailed(f"{image.name} is not an AppImage, or its download is not "
+                              "complete. Choose another file, or download it again.")
+        mode = image.stat().st_mode & 0o7777
+        image.chmod(mode | (mode & 0o444) >> 2)
+    except OSError as exc:
+        raise ImageFailed(f"{image.name} is not marked as a program, and the manager could "
+                          f"not mark it ({exc.strerror or exc}). Copy it into a folder of "
+                          "your own, such as Downloads, and choose it there.") from exc
+    if not os.access(image, os.X_OK):
+        raise ImageFailed(f"The drive {image.name} is on does not allow programs to run. Copy "
+                          "it into a folder of your own, such as Downloads, and choose it "
+                          "there.")
+    return True
+
+
 def _env(prefix=None) -> dict:
     env = dict(os.environ)
     env.update(QUIET_ENV)
@@ -81,6 +116,7 @@ def manage(image, prefix, command, *args, progress=None, timeout=None) -> dict:
     child that writes much to stderr cannot fill the pipe and stall."""
     argv = [str(image), "--manage", "--json", "--prefix", str(Path(prefix).expanduser()),
             command, *map(str, args)]
+    make_runnable(image)
     try:
         proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                 text=True, env=_env(), start_new_session=True)
