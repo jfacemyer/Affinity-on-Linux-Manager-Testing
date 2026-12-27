@@ -1,7 +1,20 @@
 # Troubleshooting
 
-Start with **Start and check…** in the state panel: it says what Affinity
-really uses, and most problems below show up there.
+Start with **Checkup**, at the left under View. It checks this computer and the
+selected prefix together and shows only what needs attention: what it found,
+what that does to Affinity, and a button or a command that puts it right.
+
+Then **Start and check…**, in the state panel and in Checkup itself: it
+starts Affinity and says what it really uses. Most problems below show up in
+one or the other.
+
+## Checkup in a terminal
+
+`python3 affinity-on-linux-manager.py checkup` prints the same checkup for
+the Default prefix, which helps when the manager's window does not open, or
+over SSH. Add a prefix's name (in quotes) for another one, or `--all` for
+every prefix. It changes nothing. Your home folder, user name and computer
+name are taken out, so it can be pasted into an issue as it is.
 
 ## Affinity closes when I start it a second time
 
@@ -123,7 +136,7 @@ one text file in your Downloads folder and shows it selected in the file
 manager. Drag the file into the issue's text box, describe what happened,
 and press **Create**.
 
-The file holds the manager's log of the prefix, its last install's steps,
+The file holds a [checkup](#checkup-in-a-terminal), the manager's log of the prefix, its last install's steps,
 and the end of Wine's output, Affinity's `Log.txt` and the loader's log.
 Your home folder, user name, computer name, email addresses and anything
 like a sign-in code are taken out before it is written, and nothing is

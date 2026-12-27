@@ -82,6 +82,8 @@ from affinity_manager import (
     appimagerun,
     backups,
     basemove,
+    checkup,
+    checkupview,
     coldstart,
     commands as commands_mod,
     defaultentry,
@@ -5355,6 +5357,10 @@ class ManagerWindow(QMainWindow):
             "remove registrations left by a different Wine -- the fix for text drawn in the "
             "wrong face")
 
+        self.checkup_button = self._action(
+            "Checkup", self.show_checkup,
+            "Is anything wrong? This computer and the selected prefix, checked together: only "
+            "what needs attention, what it does to Affinity, and how to put it right")
         self.refresh_button = self._action(
             "Refresh", self.refresh, "Re-read the registry and re-inspect every prefix")
         self.help_button = self._action(
@@ -5384,7 +5390,7 @@ class ManagerWindow(QMainWindow):
             "Maintenance",
             [self.backups_button, self.clean_button, self.files_button, self.fonts_button,
              self.rename_button, self.forget_button, self.delete_button]))
-        left_layout.addWidget(self._button_card("View", [self.refresh_button, self.help_button]))
+        left_layout.addWidget(self._button_card("View", [self.checkup_button, self.refresh_button, self.help_button]))
         left_layout.addStretch(1)
 
         left_scroll = QScrollArea()
@@ -7389,6 +7395,25 @@ class ManagerWindow(QMainWindow):
                 self, "Some items were kept",
                 "Freed " + probe.human_size(freed) + ".\n\n" + "\n".join(problems[:8]))
 
+    def show_checkup(self):
+        """The Checkup window, on the selected prefix, else the Default, else
+        the first. Open to look at while something runs; its buttons are not."""
+        entry = self.selected_entry() or self.reg.by_name(defaultentry.current() or "")
+        dialog = checkupview.CheckupDialog(
+            self, self.reg.entries, entry["name"] if entry else "",
+            self.state_panel.check_options, busy=self.lock.held is not None)
+        dialog.fix_requested.connect(self._checkup_fix)
+        dialog.start_requested.connect(self._checkup_start)
+        dialog.exec()
+
+    def _checkup_fix(self, name, key):
+        self._select_name(name)
+        self.fix_components([key])
+
+    def _checkup_start(self, name):
+        self._select_name(name)
+        self.start_and_check()
+
     def show_manager_files(self):
         """Everything the manager keeps outside the prefixes, and removing
         what is ticked. Needs no selection: none of it is one prefix's."""
@@ -8144,6 +8169,9 @@ def _log_unhandled(kind, value, tb):
 
 
 def main():
+    if sys.argv[1:2] == ["checkup"]:
+        # Reading only, so no window, and no asking whether another is open.
+        return checkup.main(sys.argv[2:])
     sys.excepthook = _log_unhandled
     app = QApplication(sys.argv)
     # The window's identity on the desktop. Left unset, Wayland is told

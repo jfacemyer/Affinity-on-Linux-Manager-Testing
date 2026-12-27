@@ -9,7 +9,7 @@ dragged into the issue by the user, who can read every line of it first.
 What goes in: the system (distribution, desktop, the manager and where it
 came from, the kernel, processor, memory and graphics cards with their
 drivers), and for a prefix its Wine and Affinity, what is running in it,
-the manager's log of it, its last install's steps, its last Start and
+its Checkup, the manager's log of it, its last install's steps, its last Start and
 check, the end of Wine's output (aolm-wine.log), of Affinity's Log.txt and
 of the loader's log, and the sign-in router's log. Each is cut to its last part: the end is where the
 problem is.
@@ -30,7 +30,16 @@ import socket
 import time
 from pathlib import Path
 
-from . import gpus, installlog, liveness, prefixlog, probe, registry, startcheck
+from . import (
+    checkup,
+    gpus,
+    installlog,
+    liveness,
+    prefixlog,
+    probe,
+    registry,
+    startcheck,
+)
 
 TAIL = 256 * 1024          # bytes kept from the end of each log
 REPORT_PREFIX = "affinity-on-linux-report-"
@@ -146,6 +155,15 @@ def _last_check(prefix: Path) -> str:
     return json.dumps(found[-1][1], indent=1, default=str) if found else ""
 
 
+def _checkup(prefix: Path, name: str | None) -> str:
+    """The Checkup of the computer and this prefix, as it is now. A report is
+    often about what is broken, so nothing broken may stop the report."""
+    try:
+        return checkup.as_text(checkup.make(name or prefix.name, prefix))
+    except Exception as exc:  # noqa: BLE001 -- said in the report
+        return f"The checkup could not be done: {exc}"
+
+
 def _install_steps(name: str) -> str:
     runs = installlog.runs(name)
     if not runs:
@@ -170,6 +188,7 @@ def gather(facts: dict, prefix: Path | None = None, name: str | None = None,
             parts.append(liveness.scan(prefix).summary())
         except OSError:
             pass
+        parts += ["", "== Checkup ==", _checkup(prefix, name)]
         if name:
             log = prefixlog.path_for(name)
             if log.is_file():
