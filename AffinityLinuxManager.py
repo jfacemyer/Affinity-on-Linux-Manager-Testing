@@ -4397,6 +4397,11 @@ class AppImageActions:
         if not chosen:
             return
         uistate.remember_dir("appimage", chosen)
+        try:
+            appimagerun.make_runnable(chosen)
+        except appimagerun.ImageFailed as exc:
+            QMessageBox.warning(self.manager, "Cannot run from this AppImage", str(exc))
+            return
         appimage.remember_image(self.path, chosen)
         self._done("Located", [f"{self.entry['name']} now runs from {chosen}."], None)
 

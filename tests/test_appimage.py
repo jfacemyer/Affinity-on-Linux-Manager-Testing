@@ -1129,6 +1129,59 @@ def _fake_image(tmp_path, body):
     return image
 
 
+APPIMAGE_HEAD = b"\x7fELF\x02\x01\x01\x00AI\x02" + bytes(64)
+
+
+def test_a_browser_download_is_marked_as_a_program(tmp_path):
+    """Testing issue #1: a browser saves an AppImage without the mark, and an
+    install from it ended in "Permission denied"."""
+    from affinity_manager import appimagerun
+    image = tmp_path / "Affinity.AppImage"
+    image.write_bytes(APPIMAGE_HEAD)
+    image.chmod(0o640)
+    assert appimagerun.make_runnable(image) is True
+    assert image.stat().st_mode & 0o777 == 0o750      # only those who can read it
+    assert appimagerun.make_runnable(image) is False
+
+
+def test_an_install_marks_the_appimage_before_it_starts_it(tmp_path, monkeypatch):
+    from affinity_manager import appimagerun
+    image = _fake_image(tmp_path, 'echo \'RESULT {"ok": true}\'\n')
+    image.chmod(0o644)
+    monkeypatch.setattr(appimagerun, "_is_appimage", lambda _p: True)
+    assert appimagerun.manage(image, tmp_path / "p", "status", timeout=20) == {"ok": True}
+
+
+def test_a_file_that_is_no_appimage_is_not_marked(tmp_path):
+    from affinity_manager import appimagerun
+    image = tmp_path / "Affinity.AppImage"
+    image.write_text("<html>")
+    image.chmod(0o644)
+    with pytest.raises(appimagerun.ImageFailed, match="is not an AppImage"):
+        appimagerun.manage(image, tmp_path / "p", "status", timeout=5)
+    assert image.stat().st_mode & 0o777 == 0o644
+
+
+def test_an_appimage_that_cannot_be_marked_says_what_to_do(tmp_path, monkeypatch):
+    """Someone else's file, or a drive that allows no programs."""
+    from pathlib import Path as P
+
+    from affinity_manager import appimagerun
+    image = tmp_path / "Affinity.AppImage"
+    image.write_bytes(APPIMAGE_HEAD)
+    image.chmod(0o644)
+
+    def refused(self, mode, **kw):
+        raise PermissionError(1, "Operation not permitted")
+    with monkeypatch.context() as m:
+        m.setattr(P, "chmod", refused)
+        with pytest.raises(appimagerun.ImageFailed, match="could not mark it"):
+            appimagerun.make_runnable(image)
+        m.setattr(P, "chmod", lambda self, mode, **kw: None)   # a noexec mount
+        with pytest.raises(appimagerun.ImageFailed, match="does not allow programs"):
+            appimagerun.make_runnable(image)
+
+
 def test_an_appimage_that_does_not_answer_is_stopped(tmp_path):
     """R37: an AppImage that does not know --manage starts Affinity instead;
     the timeout used to apply only after its stdout closed, so the manager
