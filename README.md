@@ -27,12 +27,16 @@ All of it is in this repo's manager, which is otherwise the released
   what that does to Affinity, and a button or command that puts it right. It
   changes nothing by itself. Please say whether it finds what is wrong on your
   system, and whether it reports anything that is not.
+- **The Affinity on Linux AppImage 3.3.4-4:** WinRT metadata and Core fonts no
+  longer say "Needs repair" on an AppImage install, and Affinity's code is
+  precompiled for Affinity 3.3.4. In this repo's manager, Install from AppImage
+  downloads it, and Check for update offers it to an install of 3.3.4-3 or
+  earlier. Please start Affinity from it once, then say whether every row in
+  the manager is OK and whether Affinity works as before.
+  [Its release notes and download.](https://github.com/jfacemyer/Affinity-on-Linux-Manager-Testing/releases/tag/appimage-3.3.4-4)
 - **Installing from an AppImage you downloaded yourself** no longer ends in
   "Permission denied": the manager marks the file as a program first. Upgrade
-  and Locate do the same. Please download the
-  [AppImage](https://github.com/jfacemyer/Affinity-on-Linux-AppImage/releases/latest)
-  in a browser and pick it in Install from AppImage, without changing the file
-  first.
+  and Locate do the same. Confirmed by a tester.
 
 Released since the last round, thanks to the testers here: Wine 12.0-rc3-r2,
 the AppImage 3.3.4-3, and manager 1.0-rc3 with everything else that was
