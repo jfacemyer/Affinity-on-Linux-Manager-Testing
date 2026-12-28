@@ -1,6 +1,10 @@
 {
   "schema": 1,
   "affinity_tested": "3.3.4.5118",
+  "appimage": {
+    "repo": "jfacemyer/Affinity-on-Linux-Manager-Testing",
+    "tag": "appimage-3.3.4-4"
+  },
   "wine": [
     {
       "id": "12.0-rc3-r2",

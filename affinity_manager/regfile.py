@@ -21,6 +21,7 @@ survives a round trip unchanged.
 from __future__ import annotations
 
 import os
+import re
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -440,12 +441,19 @@ def own_wine_font_dirs(prefix) -> set[str]:
     return out
 
 
+# Where an AppImage's own Wine keeps its fonts: the image is mounted at a new
+# random place on every start, and Wine registers them from there.
+_MOUNTED_IMAGE_FONTS = re.compile(r"^z:\\.*\\\.mount_[^\\]+\\usr\\share\\wine\\fonts\\")
+
+
 def is_other_wines_font(data: str, prefix) -> bool:
     """A registration naming a font in some other Wine's own folder: the bug
     that put Microsoft Yahei, from the system Wine, into Affinity's bold
     interface text. The prefix's own Wine's folder does not count."""
     low = data.lower().replace("/", "\\")
     if "\\share\\wine\\fonts\\" not in low:
+        return False
+    if _MOUNTED_IMAGE_FONTS.match(low) and (Path(prefix) / ".affinity-appimage.json").is_file():
         return False
     return not any(low.startswith(d) for d in own_wine_font_dirs(prefix))
 
