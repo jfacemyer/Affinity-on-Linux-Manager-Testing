@@ -1089,6 +1089,11 @@ class WinMetadataCheck(Check):
             if have == _sha(shipped):
                 return Status(State.OK, "Windows.winmd, from the Wine build")
             if have == _cat(ctx)["winmetadata"].files["Windows.winmd"]:
+                if (ctx.prefix / ".affinity-appimage.json").is_file():
+                    # An AppImage brings this copy and Affinity's code precompiled
+                    # against it. It works as well as Wine's own, and with that in
+                    # its place .NET ignores the precompiled Serif.Affinity.
+                    return Status(State.OK, "Windows.winmd, from the AppImage")
                 return Status(State.OUTDATED, "Windows.winmd, the third-party copy",
                               available="the one this Wine build ships")
             return Status(State.OUTDATED, "Windows.winmd, not the one this Wine build ships",

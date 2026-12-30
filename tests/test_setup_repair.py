@@ -289,6 +289,16 @@ def test_the_third_party_file_is_offered_the_builds_own_as_an_update(env):
     assert state(env, "winmetadata") is State.OK
 
 
+def test_an_appimage_install_keeps_the_metadata_it_was_precompiled_against(env):
+    """With Wine copied in, the row offered Wine's own file on a fresh install
+    (testing issue #1); taking it made .NET ignore the precompiled code."""
+    ship_winmd(env)
+    comp = {c.key: c for c in checks.components()}["winmetadata"]
+    assert comp.status(env.ctx).state is State.OUTDATED
+    (env.prefix / ".affinity-appimage.json").write_text("{}")
+    assert comp.status(env.ctx) == Status(State.OK, "Windows.winmd, from the AppImage")
+
+
 def test_without_a_shipped_file_the_pinned_download_is_still_used(env):
     folder = env.prefix / "drive_c/windows/system32/WinMetadata"
     (folder / "Windows.winmd").unlink()
