@@ -31,8 +31,10 @@ All of it is in this repo's manager, which is otherwise the released
   longer say "Needs repair" on an AppImage install, and Affinity's code is
   precompiled for Affinity 3.3.4. In this repo's manager, Install from AppImage
   downloads it, and Check for update offers it to an install of 3.3.4-3 or
-  earlier. Please start Affinity from it once, then say whether every row in
-  the manager is OK and whether Affinity works as before.
+  earlier. A tester confirmed Core fonts, and that a double-clicked document
+  opens in a running Affinity. The WinRT metadata row still offered an Update
+  when Wine was copied into the install; the manager no longer offers it, and
+  there is no need to press it. Please say whether every row is OK now.
   [Its release notes and download.](https://github.com/jfacemyer/Affinity-on-Linux-Manager-Testing/releases/tag/appimage-3.3.4-4)
 - **Installing from an AppImage you downloaded yourself** no longer ends in
   "Permission denied": the manager marks the file as a program first. Upgrade
